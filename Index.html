@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora Ser Solidário — UNINASSAU</title>
+  <style>
+    :root{
+      --bg:#0f172a;         /* slate-900 */
+      --card:#111827;       /* gray-900 */
+      --muted:#94a3b8;      /* slate-400 */
+      --text:#e5e7eb;       /* gray-200 */
+      --brand:#f4c430;      /* amarelo institucional */
+      --brand-d:#b99300;
+      --accent:#1f2937;     /* gray-800 */
+      --ok:#16a34a;
+      --warn:#f59e0b;
+      --err:#dc2626;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(60rem 60rem at -10% -10%, #0b1220 0%, #0f172a 40%, #0f172a 100%);
+      color:var(--text);
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:24px;
+    }
+    .wrap{
+      width:min(980px, 100%);
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:16px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;
+    }
+    .brand .logo{
+      width:42px;height:42px;border-radius:10px;
+      background:linear-gradient(135deg, var(--brand), var(--brand-d));
+      box-shadow:0 8px 24px rgba(244,196,48,.35), inset 0 0 12px rgba(0,0,0,.25);
+    }
+    .brand h1{
+      margin:0;font-size:1.1rem;letter-spacing:.3px;font-weight:700;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.35);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:18px;
+    }
+    @media (max-width:920px){ .grid{grid-template-columns:1fr; } }
+    .panel{padding:20px}
+    .panel h2{
+      margin:0 0 14px 0;font-size:1rem;color:#fff;opacity:.9;
+    }
+    label{font-size:.9rem;color:var(--muted);display:block;margin:4px 0 6px}
+    input[type="number"]{
+      width:100%;
+      background:#0b1324;
+      color:#fff;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:12px 14px;
+      font-size:1rem;
+      outline:none;
+      transition:border .2s, box-shadow .2s;
+    }
+    input[type="number"]:focus{border-color:var(--brand); box-shadow:0 0 0 3px rgba(244,196,48,.15);}
+    .helper{font-size:.8rem;color:var(--muted);margin-top:6px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      gap:8px;border:none;border-radius:12px;
+      padding:12px 16px;background:linear-gradient(135deg,var(--brand),var(--brand-d));
+      color:#111;font-weight:700;cursor:pointer;transition:transform .05s ease;
+    }
+    .btn:active{transform:translateY(1px)}
+    .result{
+      display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px
+    }
+    .kpi{
+      padding:14px;border-radius:12px;background:#0b1324;border:1px solid rgba(255,255,255,.08);
+    }
+    .kpi .label{color:var(--muted);font-size:.8rem;margin-bottom:6px}
+    .kpi .value{font-size:1.15rem;font-weight:800;letter-spacing:.3px}
+    .kpi.ok .value{color:var(--ok)}
+    .kpi.warn .value{color:var(--warn)}
+    .kpi.err .value{color:var(--err)}
+    .table{margin-top:14px;border-collapse:collapse;width:100%;}
+    .table th,.table td{border-bottom:1px dashed rgba(255,255,255,.12);padding:10px 6px;text-align:right}
+    .table th:first-child,.table td:first-child{text-align:left}
+    .muted{color:var(--muted)}
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.85rem}
+    .badge{display:inline-block;background:#0b1324;border:1px solid rgba(255,255,255,.08);padding:6px 10px;border-radius:999px;font-size:.8rem;margin-left:8px}
+    .notice{margin-top:8px;font-size:.85rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>Calculadora Ser Solidário <span class="badge">UNINASSAU</span></h1>
+      </div>
+      <button class="btn" onclick="window.print()">Imprimir / Salvar PDF</button>
+    </header>
+
+    <div class="grid">
+      <!-- Entrada -->
+      <section class="card panel">
+        <h2>Parâmetros</h2>
+        <div class="field">
+          <label for="valorMensalidade">Valor da mensalidade (R$)</label>
+          <input type="number" id="valorMensalidade" step="0.01" placeholder="Ex.: 699,90" oninput="calcular()">
+          <div class="helper">Valor integral sem desconto.</div>
+        </div>
+
+        <div class="field" style="margin-top:12px">
+          <label for="desconto">Desconto da campanha (%)</label>
+          <input type="number" id="desconto" step="0.01" placeholder="Ex.: 30" oninput="calcular()">
+          <div class="helper">Percentual aplicado sobre a mensalidade integral.</div>
+        </div>
+
+        <div class="field" style="margin-top:12px">
+          <label for="duracaoCurso">Duração do curso (meses)</label>
+          <input type="number" id="duracaoCurso" placeholder="Ex.: 48" oninput="calcular()">
+          <div class="helper">Para este modelo, considera-se o 1º mês com oferta Ser Solidário e os demais para diluição.</div>
+        </div>
+
+        <div class="field" style="margin-top:12px">
+          <label for="valorOferta">Valor da Oferta Ser Solidário (R$)</label>
+          <input type="number" id="valorOferta" value="129" step="0.01" oninput="calcular()">
+          <div class="helper">Valor fixo praticado no 1º mês.</div>
+        </div>
+
+        <div class="notice">Validações automáticas e arredondamentos são aplicados para manter os totais consistentes.</div>
+      </section>
+
+      <!-- Saída -->
+      <section class="card panel">
+        <h2>Resumo</h2>
+        <div class="result">
+          <div class="kpi">
+            <div class="label">Mensalidade com desconto</div>
+            <div id="kpiDesc" class="value">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Meses de diluição</div>
+            <div id="kpiMeses" class="value">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Saldo Ser Solidário</div>
+            <div id="kpiSaldo" class="value">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Parcela (mês 2 → fim)</div>
+            <div id="kpiParcela" class="value">—</div>
+          </div>
+        </div>
+
+        <table class="table" id="tabela">
+          <thead>
+            <tr>
+              <th>Componente</th>
+              <th>Valor (R$)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="muted">Desconto da campanha</td><td id="tdDesconto">—</td></tr>
+            <tr><td class="muted">Mensalidade com desconto</td><td id="tdMensDesc">—</td></tr>
+            <tr><td class="muted">Oferta Ser Solidário (1º mês)</td><td id="tdOferta">—</td></tr>
+            <tr><td class="muted">Saldo a diluir</td><td id="tdSaldo">—</td></tr>
+            <tr><td class="muted">Parcela mensal (mês 2 → fim)</td><td id="tdParcela">—</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <footer>© 2025 UNINASSAU — Interface reprojetada para clareza e tomada de decisão.</footer>
+  </div>
+
+<script>
+  function fmtBRL(n){
+    if (isNaN(n)) return "—";
+    return n.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+  }
+
+  function calcCore(valorMensalidade, descontoPct, duracaoMeses, oferta){
+    const erros = [];
+    if (!(valorMensalidade > 0)) erros.push("Informe a mensalidade.");
+    if (!(descontoPct >= 0)) erros.push("Informe o desconto (0 a 100).");
+    if (!(duracaoMeses >= 2)) erros.push("A duração deve ser ≥ 2 (1º mês com oferta + meses para diluição).");
+    if (!(oferta >= 0)) erros.push("Valor da oferta inválido.");
+
+    if (erros.length) return {erros};
+
+    const descontoVal = valorMensalidade * (descontoPct/100);
+    const mensalidadeComDesc = valorMensalidade - descontoVal;
+
+    const mesesDiluicao = Math.max(1, Math.floor(duracaoMeses - 1));
+    const saldo = mensalidadeComDesc - oferta;
+    const parcela = saldo / mesesDiluicao;
+
+    return {
+      descontoVal, mensalidadeComDesc,
+      mesesDiluicao, saldo, parcela, erros:[]
+    };
+  }
+
+  function calcular(){
+    const vMens = parseFloat(document.getElementById('valorMensalidade').value);
+    const pct = parseFloat(document.getElementById('desconto').value);
+    const meses = parseInt(document.getElementById('duracaoCurso').value);
+    const oferta = parseFloat(document.getElementById('valorOferta').value);
+
+    const r = calcCore(vMens, pct, meses, oferta);
+
+    // KPIs e Tabela
+    const el = id => document.getElementById(id);
+    if (r.erros && r.erros.length){
+      el('kpiDesc').innerText = "—";
+      el('kpiMeses').innerText = "—";
+      el('kpiSaldo').innerText = "—";
+      el('kpiParcela').innerText = "—";
+
+      el('tdDesconto').innerText = "—";
+      el('tdMensDesc').innerText = "—";
+      el('tdOferta').innerText = "—";
+      el('tdSaldo').innerText = "—";
+      el('tdParcela').innerText = "—";
+      return;
+    }
+    el('kpiDesc').innerText   = fmtBRL(r.mensalidadeComDesc);
+    el('kpiMeses').innerText  = r.mesesDiluicao.toString();
+    el('kpiSaldo').innerText  = fmtBRL(r.saldo);
+    el('kpiParcela').innerText= fmtBRL(r.parcela);
+
+    el('tdDesconto').innerText= fmtBRL(r.descontoVal);
+    el('tdMensDesc').innerText= fmtBRL(r.mensalidadeComDesc);
+    el('tdOferta').innerText  = fmtBRL(oferta);
+    el('tdSaldo').innerText   = fmtBRL(r.saldo);
+    el('tdParcela').innerText = fmtBRL(r.parcela);
+  }
+
+  // Estado inicial amigável
+  document.addEventListener('DOMContentLoaded', ()=>{
+    // valores exemplo para visualizar
+    document.getElementById('valorMensalidade').value = 699.90;
+    document.getElementById('desconto').value = 30;
+    document.getElementById('duracaoCurso').value = 48;
+    document.getElementById('valorOferta').value = 129;
+    calcular();
+  });
+</script>
+</body>
+</html>
